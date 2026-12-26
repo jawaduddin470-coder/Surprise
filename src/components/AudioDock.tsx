@@ -36,6 +36,7 @@ export function AudioDock() {
   const [statusNote, setStatusNote] = useState<string>(
     'Track 1 (Priority) queued · Loops 1 → 2 → 3 continuously across all pages'
   );
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const autoStartAttemptedRef = useRef(false);
   const userManuallyPausedRef = useRef(false);
 
@@ -128,7 +129,9 @@ export function AudioDock() {
     }
   };
 
-  // Auto-play Track 1 UNMUTED on every fresh open / refresh (with instant fallback on first interaction)
+  // Auto-play Track 1 UNMUTED on every fresh open / refresh.
+  // Important: keep gesture listeners alive until play() ACTUALLY succeeds
+  // (do NOT use { once: true }, because non-activation events like scroll reject).
   useEffect(() => {
     const el = audioRef.current;
     if (!el || autoStartAttemptedRef.current) return;
@@ -137,38 +140,57 @@ export function AudioDock() {
     el.muted = false;
     el.volume = 0.7;
 
-    const tryPlay = () => {
-      if (userManuallyPausedRef.current) return;
+    let unlocked = false;
+
+    const cleanup = () => {
+      window.removeEventListener('click', handleGesture, true);
+      window.removeEventListener('pointerdown', handleGesture, true);
+      window.removeEventListener('touchend', handleGesture, true);
+      window.removeEventListener('keydown', handleGesture, true);
+    };
+
+    const attemptPlay = (isGesture: boolean) => {
+      if (unlocked || userManuallyPausedRef.current) return;
       el.muted = false;
       if (el.volume === 0) el.volume = 0.7;
-      el.play()
+
+      const playPromise = el.play();
+      if (!playPromise) return;
+
+      playPromise
         .then(() => {
+          unlocked = true;
           setSynthMode(false);
           setIsPlaying(true);
-          setStatusNote(`Playing ${currentIndex + 1}/${tracks.length} · Auto-looping across all pages`);
-          window.removeEventListener('pointerdown', tryPlay);
-          window.removeEventListener('touchstart', tryPlay);
-          window.removeEventListener('keydown', tryPlay);
-          window.removeEventListener('scroll', tryPlay);
+          setAutoplayBlocked(false);
+          setStatusNote('Playing 1/3 · Auto-looping across all pages');
+          cleanup();
         })
         .catch(() => {
-          // Browser blocked unmuted autoplay until first interaction — starts instantly on tap/scroll/key
-          setStatusNote('Tap, scroll, or press Play for instant music');
+          setAutoplayBlocked(true);
+          if (!isGesture) {
+            setStatusNote('Tap anywhere on the page to start the music');
+          }
         });
     };
 
-    tryPlay();
-    window.addEventListener('pointerdown', tryPlay, { once: true });
-    window.addEventListener('touchstart', tryPlay, { once: true });
-    window.addEventListener('keydown', tryPlay, { once: true });
-    window.addEventListener('scroll', tryPlay, { once: true, passive: true });
-
-    return () => {
-      window.removeEventListener('pointerdown', tryPlay);
-      window.removeEventListener('touchstart', tryPlay);
-      window.removeEventListener('keydown', tryPlay);
-      window.removeEventListener('scroll', tryPlay);
+    const handleGesture = (e: Event) => {
+      // Ignore clicks directly on the pause/mute toggle so we don't fight the user
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-audio-control="true"]')) return;
+      attemptPlay(true);
     };
+
+    // Try immediately on load (works on browsers allowing autoplay)
+    attemptPlay(false);
+
+    // Capture phase listeners so ANY tap/click/key anywhere unlocks audio reliably
+    window.addEventListener('click', handleGesture, true);
+    window.addEventListener('pointerdown', handleGesture, true);
+    window.addEventListener('touchend', handleGesture, true);
+    window.addEventListener('keydown', handleGesture, true);
+
+    return cleanup;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -200,10 +222,14 @@ export function AudioDock() {
     userManuallyPausedRef.current = false;
     const el = audioRef.current;
     if (el && currentTrack.src) {
+      el.muted = false;
+      if (el.volume === 0) el.volume = 0.7;
+      setMuted(false);
       try {
         await el.play();
         setSynthMode(false);
         setIsPlaying(true);
+        setAutoplayBlocked(false);
         setStatusNote(
           currentTrack.isLocal
             ? `Playing local clip · ${currentTrack.title}`
@@ -285,7 +311,19 @@ export function AudioDock() {
     <aside
       className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[390px] z-50"
       aria-label="Background music player"
+      data-audio-control="true"
     >
+      {/* Subtle tap-to-start hint shown ONLY while browser blocks autoplay */}
+      {autoplayBlocked && !isPlaying && (
+        <button
+          type="button"
+          onClick={togglePlay}
+          className="mb-2 ml-auto flex items-center gap-2 rounded-full border border-amber-400/50 bg-zinc-950/90 px-3.5 py-1.5 text-[11px] font-medium text-amber-200 shadow-lg shadow-amber-500/20 backdrop-blur-md hover:bg-amber-500/20 transition-colors animate-pulse"
+        >
+          <Volume2 className="h-3.5 w-3.5 text-amber-300" />
+          Tap anywhere for the twins’ music
+        </button>
+      )}
       <audio
         ref={audioRef}
         src={currentTrack.src}

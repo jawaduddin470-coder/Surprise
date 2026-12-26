@@ -20,17 +20,29 @@ interface HomePageProps {
 }
 
 function fireCelebration() {
-  const colors = ['#f59e0b', '#fde68a', '#fb7185', '#38bdf8', '#818cf8', '#ffffff'];
+  const colors = ['#f59e0b', '#fde68a', '#fb7185', '#f43f5e', '#38bdf8', '#818cf8', '#c084fc', '#ffffff'];
   confetti({
-    particleCount: 75,
-    spread: 75,
-    origin: { x: 0.2, y: 0.65 },
+    particleCount: 140,
+    spread: 100,
+    startVelocity: 52,
+    scalar: 1.12,
+    origin: { x: 0.18, y: 0.65 },
     colors,
   });
   confetti({
-    particleCount: 75,
-    spread: 75,
-    origin: { x: 0.8, y: 0.65 },
+    particleCount: 140,
+    spread: 100,
+    startVelocity: 52,
+    scalar: 1.12,
+    origin: { x: 0.82, y: 0.65 },
+    colors,
+  });
+  confetti({
+    particleCount: 120,
+    spread: 130,
+    startVelocity: 40,
+    scalar: 1.05,
+    origin: { x: 0.5, y: 0.35 },
     colors,
   });
 }

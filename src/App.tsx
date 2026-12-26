@@ -20,52 +20,88 @@ export function App() {
   const [activeView, setActiveView] = useState<RouteView>(viewFromHash);
   const [motionPaused, setMotionPaused] = useState(false);
 
-  // Continuous celebratory confetti across ALL pages (Intro, Adnan, Ayan)
+  // Lush continuous celebratory confetti across ALL pages (Intro, Adnan, Ayan)
   useEffect(() => {
     if (motionPaused) return;
-    const colors = ['#f59e0b', '#fde68a', '#fb7185', '#38bdf8', '#818cf8', '#ffffff'];
+    const colors = [
+      '#f59e0b',
+      '#fde68a',
+      '#fb7185',
+      '#f43f5e',
+      '#38bdf8',
+      '#818cf8',
+      '#c084fc',
+      '#ffffff',
+    ];
 
-    const interval = window.setInterval(() => {
+    // Full-screen opening celebration volley on load
+    confetti({
+      particleCount: 95,
+      spread: 110,
+      startVelocity: 46,
+      gravity: 0.7,
+      scalar: 1.08,
+      ticks: 300,
+      origin: { x: 0.25, y: 0.5 },
+      colors,
+    });
+    confetti({
+      particleCount: 95,
+      spread: 110,
+      startVelocity: 46,
+      gravity: 0.7,
+      scalar: 1.08,
+      ticks: 300,
+      origin: { x: 0.75, y: 0.5 },
+      colors,
+    });
+
+    // High-density angled side cannons every 1.4s
+    const cannons = window.setInterval(() => {
       confetti({
-        particleCount: 16,
-        angle: 60,
-        spread: 55,
-        startVelocity: 38,
-        gravity: 0.72,
-        scalar: 0.9,
-        ticks: 240,
-        origin: { x: 0, y: 0.55 },
+        particleCount: 38,
+        angle: 58,
+        spread: 76,
+        startVelocity: 48,
+        gravity: 0.66,
+        drift: 0.3,
+        scalar: 1.05,
+        ticks: 290,
+        origin: { x: 0, y: 0.62 },
         colors,
       });
       confetti({
-        particleCount: 16,
-        angle: 120,
-        spread: 55,
-        startVelocity: 38,
-        gravity: 0.72,
-        scalar: 0.9,
-        ticks: 240,
-        origin: { x: 1, y: 0.55 },
+        particleCount: 38,
+        angle: 122,
+        spread: 76,
+        startVelocity: 48,
+        gravity: 0.66,
+        drift: -0.3,
+        scalar: 1.05,
+        ticks: 290,
+        origin: { x: 1, y: 0.62 },
         colors,
       });
-    }, 2400);
+    }, 1400);
 
+    // Rich continuous full-width overhead confetti rain every 380ms
     const drizzle = window.setInterval(() => {
       confetti({
-        particleCount: 6,
+        particleCount: 16,
         angle: 90,
-        spread: 140,
-        startVelocity: 10,
-        gravity: 0.45,
-        scalar: 0.75,
-        ticks: 280,
-        origin: { x: Math.random(), y: -0.05 },
+        spread: 165,
+        startVelocity: 16,
+        gravity: 0.42,
+        drift: (Math.random() - 0.5) * 0.9,
+        scalar: 0.95 + Math.random() * 0.3,
+        ticks: 340,
+        origin: { x: Math.random(), y: -0.06 },
         colors,
       });
-    }, 1100);
+    }, 380);
 
     return () => {
-      window.clearInterval(interval);
+      window.clearInterval(cannons);
       window.clearInterval(drizzle);
     };
   }, [motionPaused]);

@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+dist-ssr/
+
+# Local environment & editor files
+.DS_Store
+*.local
+.env
+.env.*
+.vscode/
+.idea/
+
+# Raw source MP4 videos (mastered audio is in public/audio/*.m4a)
+/*.mp4
+/*.MP4
+/*.mov
+/*.m4v
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

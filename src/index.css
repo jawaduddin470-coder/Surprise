@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Syne", system-ui, sans-serif;
+    --font-serif: "Playfair Display", Georgia, serif;
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --adnan-accent: #f59e0b;
+    --adnan-secondary: #e11d48;
+    --ayan-accent: #38bdf8;
+    --ayan-secondary: #818cf8;
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: #06070a;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #06070a;
+    color: #f4f4f5;
+    min-height: 100vh;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-accent {
+  font-family: var(--font-serif);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+/* Signature dark geometric background pattern */
+.bg-pattern-grid {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.08) 1px, transparent 0),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 28px 28px, 112px 112px, 112px 112px;
+}
+
+.bg-pattern-diamond {
+  background-image:
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.015) 0,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.015) 0,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  background-size: 24px 24px, auto, auto;
+}
+
+.glass-panel {
+  background: linear-gradient(145deg, rgba(20, 22, 30, 0.72), rgba(9, 10, 15, 0.85));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.text-gradient-gold {
+  background: linear-gradient(120deg, #fde68a 0%, #f59e0b 45%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(120deg, #e0f2fe 0%, #38bdf8 48%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-celebration {
+  background: linear-gradient(115deg, #fde68a 0%, #f59e0b 28%, #f8fafc 50%, #38bdf8 74%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Native CSS Scroll-Driven Entry Reveal (with progressive enhancement) */
+@keyframes scroll-card-rise {
+  from {
+    opacity: 0.25;
+    transform: translateY(36px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .css-scroll-rise {
+      animation: scroll-card-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 32%;
+    }
+  }
+}
+
+/* Audio equalizer bars */
+@keyframes eq-bounce {
+  0%, 100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-playing .eq-bar {
+    animation: eq-bounce 0.9s ease-in-out infinite;
+  }
+  .eq-playing .eq-bar:nth-child(2) {
+    animation-delay: 0.18s;
+    animation-duration: 0.72s;
+  }
+  .eq-playing .eq-bar:nth-child(3) {
+    animation-delay: 0.34s;
+    animation-duration: 1.05s;
+  }
+  .eq-playing .eq-bar:nth-child(4) {
+    animation-delay: 0.12s;
+    animation-duration: 0.8s;
+  }
+  .eq-playing .eq-bar:nth-child(5) {
+    animation-delay: 0.28s;
+    animation-duration: 0.95s;
+  }
+}
+
+/* Slow ambient spin for vinyl disc */
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vinyl-spin {
+    animation: slow-spin 10s linear infinite;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #06070a;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.45);
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+/* Reduced motion safety for persistent animations */
+@media (prefers-reduced-motion: reduce) {
+  .motion-ambient {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

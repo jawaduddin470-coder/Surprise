@@ -5,6 +5,7 @@ import { BackgroundAtmosphere } from './components/BackgroundAtmosphere';
 import { Navbar, type RouteView } from './components/Navbar';
 import { AudioDock } from './components/AudioDock';
 import { CursorEffects } from './components/CursorEffects';
+import { WelcomeCurtain } from './components/WelcomeCurtain';
 import { HomePage } from './pages/HomePage';
 import { TwinDetailPage } from './pages/TwinDetailPage';
 import { ADNAN_PROFILE, AYAN_PROFILE } from './data/twins';
@@ -19,6 +20,13 @@ function viewFromHash(): RouteView {
 export function App() {
   const [activeView, setActiveView] = useState<RouteView>(viewFromHash);
   const [motionPaused, setMotionPaused] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
+
+  const handleBegin = useCallback(() => {
+    setShowWelcome(false);
+    // Notify AudioDock synchronously inside the user's click/tap gesture
+    window.dispatchEvent(new CustomEvent('hyder:begin-audio'));
+  }, []);
 
   // Lush continuous celebratory confetti across ALL pages (Intro, Adnan, Ayan)
   useEffect(() => {
@@ -196,6 +204,9 @@ export function App() {
 
         {/* Persistent global background audio dock — stays mounted across all pages */}
         <AudioDock />
+
+        {/* Single-tap welcome disclaimer curtain for guaranteed instant sound */}
+        <WelcomeCurtain visible={showWelcome} onBegin={handleBegin} />
       </div>
     </MotionConfig>
   );

@@ -181,8 +181,17 @@ export function AudioDock() {
       attemptPlay(true);
     };
 
+    const handleBeginEvent = () => {
+      userManuallyPausedRef.current = false;
+      unlocked = false;
+      attemptPlay(true);
+    };
+
     // Try immediately on load (works on browsers allowing autoplay)
     attemptPlay(false);
+
+    // Explicit trigger from WelcomeCurtain "Tap to Begin" button
+    window.addEventListener('hyder:begin-audio', handleBeginEvent);
 
     // Capture phase listeners so ANY tap/click/key anywhere unlocks audio reliably
     window.addEventListener('click', handleGesture, true);
@@ -190,7 +199,10 @@ export function AudioDock() {
     window.addEventListener('touchend', handleGesture, true);
     window.addEventListener('keydown', handleGesture, true);
 
-    return cleanup;
+    return () => {
+      window.removeEventListener('hyder:begin-audio', handleBeginEvent);
+      cleanup();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

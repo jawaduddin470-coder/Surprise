@@ -12,6 +12,7 @@ import {
 import { ADNAN_PROFILE, AYAN_PROFILE, STORY_MILESTONES } from '../data/twins';
 import { CountdownClock } from '../components/CountdownClock';
 import { PerspectiveTiltCard } from '../components/PerspectiveTiltCard';
+import { TwinParticleHero } from '../components/TwinParticleHero';
 import type { RouteView } from '../components/Navbar';
 
 interface HomePageProps {
@@ -76,10 +77,17 @@ export function HomePage({ onNavigate, motionPaused }: HomePageProps) {
 
   return (
     <div className="relative pb-36">
+      {/* ACT 0: VIRAL INTERACTIVE PARTICLE PORTRAIT HERO (BOTH TWINS TOGETHER) */}
+      <TwinParticleHero
+        motionPaused={motionPaused}
+        onScrollNext={() => scrollToSection('emotional-intro')}
+      />
+
       {/* ACT 1: EMOTIONAL OPENING TEASER */}
       <section
+        id="emotional-intro"
         ref={introRef}
-        className="relative min-h-[100svh] flex flex-col items-center justify-center px-4 sm:px-6 pt-24 pb-20 text-center overflow-hidden"
+        className="relative min-h-[92svh] flex flex-col items-center justify-center px-4 sm:px-6 pt-24 pb-20 text-center overflow-hidden"
       >
         {/* Subtle dual-hue emotional halo behind the headline */}
         <div
@@ -120,12 +128,12 @@ export function HomePage({ onNavigate, motionPaused }: HomePageProps) {
             <p className="font-serif-accent italic text-lg sm:text-2xl md:text-3xl text-zinc-300/95 tracking-normal">
               Some people pass through your life. You two became home in the story.
             </p>
-            <h1 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-extrabold tracking-tight leading-[0.98]">
+            <h2 className="font-display text-4xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-extrabold tracking-tight leading-[0.98]">
               <span className="text-white block">Guess what’s coming?</span>
               <span className="block text-gradient-celebration mt-1.5">
                 Twenty years of light.
               </span>
-            </h1>
+            </h2>
           </motion.div>
 
           <motion.div

@@ -13,6 +13,9 @@ import { ADNAN_PROFILE, AYAN_PROFILE, STORY_MILESTONES } from '../data/twins';
 import { CountdownClock } from '../components/CountdownClock';
 import { PerspectiveTiltCard } from '../components/PerspectiveTiltCard';
 import { TwinParticleHero } from '../components/TwinParticleHero';
+import { BirthdayWishSection } from '../components/BirthdayWishSection';
+import { GuitarStringsSection } from '../components/GuitarStringsSection';
+import { BrotherhoodMarquee } from '../components/BrotherhoodMarquee';
 import type { RouteView } from '../components/Navbar';
 
 interface HomePageProps {
@@ -82,6 +85,9 @@ export function HomePage({ onNavigate, motionPaused }: HomePageProps) {
         motionPaused={motionPaused}
         onScrollNext={() => scrollToSection('emotional-intro')}
       />
+
+      {/* Sleek editorial scrolling marquee */}
+      <BrotherhoodMarquee motionPaused={motionPaused} />
 
       {/* ACT 1: EMOTIONAL OPENING TEASER */}
       <section
@@ -258,6 +264,9 @@ export function HomePage({ onNavigate, motionPaused }: HomePageProps) {
         </motion.div>
       </section>
 
+      {/* ACT 2B: INTERACTIVE 20-CANDLE BIRTHDAY WISH CAKE */}
+      <BirthdayWishSection motionPaused={motionPaused} />
+
       {/* ACT 3: SPLIT TWIN PORTALS (Adnan vs Ayan — Zero Mix-Up!) */}
       <section
         id="twin-portals"
@@ -401,6 +410,9 @@ export function HomePage({ onNavigate, motionPaused }: HomePageProps) {
           </motion.div>
         </div>
       </section>
+
+      {/* PLAYABLE 6-STRING ACOUSTIC GUITAR TRIBUTE */}
+      <GuitarStringsSection motionPaused={motionPaused} />
 
       {/* SHARED ACOUSTIC / MUSIC INTERLUDE */}
       <section className="py-12 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">

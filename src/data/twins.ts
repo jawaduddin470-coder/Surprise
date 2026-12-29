@@ -196,7 +196,7 @@ export const ADNAN_PROFILE: TwinProfile = {
   letterTitle: 'To Adnan — on turning 20',
   letterParagraphs: [
     'We’ve come a long way since our school days, brother. Looking back, I’m genuinely grateful to have watched you grow into the man you are today—someone who blends discipline, intelligence, humor, and respect like it’s second nature.',
-    'Thank you for every honest piece of advice, every laugh that turned a heavy day lighter, and for always knowing how to handle things with grace. I also owe you a real apology from the heart: whatever mistakes happened along the way were strictly from my end—never yours. I’m genuinely sorry for them, and truly grateful for your patience while I’ve tried to rectify things and keep our bond strong.',
+    'Thank you for every honest piece of advice, every laugh that turned a heavy day lighter, and for always knowing how to handle things with grace. Friends like you are rare, and I’m truly grateful for every memory, conversation, and moment we’ve shared since school.',
     'Here’s to your twenties, Adnan: louder guitar riffs, bigger milestones, fearless decisions, and every success your hard work has been earning for years.',
   ],
   signatureLine: 'Always cheering for you — Happy 20th Birthday, brother.',
@@ -348,7 +348,7 @@ export const AYAN_PROFILE: TwinProfile = {
   letterTitle: 'To Ayan — on turning 20',
   letterParagraphs: [
     'Knowing you since school has been one of the realest chapters of my life. Watching you develop that fearless leadership, sharp intellect, and unwavering respect for people has been genuinely inspiring.',
-    'You carry yourself like someone destined to build big things—yet you never lose sight of the people around you. I also want to say sorry genuinely: every mistake along the way came strictly from my end, never yours. Thank you for your patience and grace while I’ve tried to rectify them, because brothers like you and Adnan mean the world to me.',
+    'You carry yourself like someone destined to build big things—yet you never lose sight of the people around you. Brothers like you and Adnan are rare, and I’m genuinely grateful for the trust, respect, and unforgettable memories we’ve built since school.',
     'May your twenties open every door you deserve, Ayan—bigger stages, bolder visions, unforgettable melodies, and a life that reflects every ounce of heart you put into it.',
   ],
   signatureLine: 'Proud to call you my friend — Happy 20th Birthday, brother.',
@@ -364,9 +364,9 @@ export const STORY_MILESTONES = [
   },
   {
     era: 'Chapter 02 · Growing Up',
-    title: 'My Mistakes, Real Apologies & Making It Right',
+    title: 'Growing Stronger Side by Side',
     description:
-      'Real honesty matters more than ego. The mistakes along the way were strictly from my end—never theirs. I’m genuinely sorry for the times I fell short, and truly grateful to both of them for letting me learn, rectify my mistakes, and keep this bond alive.',
+      'Year after year, through exams, dreams, and big changes, the bond only grew realer. Loyal, grounded, and always backing each other—the kind of friendship that stays steady no matter where life goes.',
     accent: 'rose' as const,
   },
   {

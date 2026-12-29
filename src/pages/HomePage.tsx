@@ -143,7 +143,7 @@ export function HomePage({ onNavigate, motionPaused }: HomePageProps) {
             className="mx-auto max-w-2xl space-y-4"
           >
             <p className="text-sm sm:text-base md:text-[1.08rem] text-zinc-200/90 leading-relaxed">
-              We’ve laughed in the same classrooms since school and grown up side by side. I know I made mistakes along the way, and I’m truly sorry for every moment I fell short. Thank you both for the patience, the late-night guitar notes, the honest advice, and the respect you’ve always shown.
+              We’ve laughed in the same classrooms since school and grown up side by side. Through every late-night guitar note, every piece of honest advice, every unforgettable laugh, and the respect you’ve always shown—you’ve both made the journey something truly worth celebrating.
             </p>
             <p className="font-serif-accent italic text-sm sm:text-base text-amber-200/85">
               This midnight, <span className="text-white not-italic font-medium">January 1st, 2027</span>, is for the two brothers who stayed real through it all.
@@ -447,7 +447,7 @@ export function HomePage({ onNavigate, motionPaused }: HomePageProps) {
             The Story We Share
           </h2>
           <p className="text-sm sm:text-base text-zinc-400">
-            Every mistake along the way was mine to own—I’m genuinely sorry for them, and forever grateful for two brothers who let me grow, rectify things, and stay part of their story.
+            From school corridors to twenty years strong—a celebration of loyalty, laughter, music, and two brothers who always stand tall.
           </p>
         </div>
 

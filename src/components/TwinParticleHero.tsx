@@ -15,6 +15,8 @@ interface Particle {
   tr: number;
   tg: number;
   tb: number;
+  color: string;
+  colorDirty: boolean;
   size: number;
   alpha: number;
   phase: number;
@@ -40,7 +42,7 @@ const TWIN_FRAMES = [
   },
 ];
 
-// Subtle floating memory cards in deep background (NSS-inspired ambient depth)
+// Ambient floating memory cards around the particle stage
 const ORBIT_MEMORIES = [
   { src: '/images/adnan/adnan-suit.jpg', top: '14%', left: '4%', rotate: -7, size: 'w-24 sm:w-28 md:w-32' },
   { src: '/images/ayan/ayan-suit-portrait.jpg', top: '16%', right: '4%', rotate: 6, size: 'w-28 sm:w-32 md:w-36' },
@@ -54,10 +56,9 @@ function sampleImageToTargets(
   img: HTMLImageElement,
   canvasW: number,
   canvasH: number
-): SampleTarget[] {
-  // Fit portrait cleanly and prominently in the center stage
-  const maxW = Math.min(canvasW * (canvasW < 640 ? 0.94 : 0.66), 820);
-  const maxH = Math.min(canvasH * (canvasW < 640 ? 0.62 : 0.76), 640);
+): { targets: SampleTarget[]; step: number } {
+  const maxW = Math.min(canvasW * (canvasW < 640 ? 0.94 : 0.66), 800);
+  const maxH = Math.min(canvasH * (canvasW < 640 ? 0.62 : 0.74), 620);
   const imgRatio = img.naturalWidth / img.naturalHeight;
 
   let drawW = maxW;
@@ -75,14 +76,14 @@ function sampleImageToTargets(
   const oh = Math.max(140, Math.round(drawH));
   off.width = ow;
   off.height = oh;
-  const octx = off.getContext('2d');
-  if (!octx) return [];
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  if (!octx) return { targets: [], step: 5 };
 
   octx.drawImage(img, 0, 0, ow, oh);
   const { data } = octx.getImageData(0, 0, ow, oh);
 
-  // High-definition sampling density for crystal-clear faces & exact outfits
-  const step = canvasW < 540 ? 5 : canvasW < 900 ? 4 : 4;
+  // Balanced density: crisp photographic clarity + silky smooth 60fps on Safari & Chrome
+  const step = canvasW < 540 ? 6 : 5;
   const targets: SampleTarget[] = [];
 
   for (let y = 0; y < oh; y += step) {
@@ -92,10 +93,11 @@ function sampleImageToTargets(
       const g = data[idx + 1];
       const b = data[idx + 2];
 
-      // Gentle rounded-edge vignette so both brothers' heads, shoulders & outfits stay 100% sharp
       const nx = (x / ow - 0.5) * 2;
       const ny = (y / oh - 0.5) * 2;
-      const dist = Math.sqrt(Math.pow(Math.abs(nx), 2.4) * 0.92 + Math.pow(Math.abs(ny), 2.4) * 0.88);
+      const dist = Math.sqrt(
+        Math.pow(Math.abs(nx), 2.4) * 0.92 + Math.pow(Math.abs(ny), 2.4) * 0.88
+      );
       if (dist > 1.06) continue;
 
       const edgeFade = dist > 0.86 ? Math.max(0, 1 - (dist - 0.86) / 0.2) : 1;
@@ -111,7 +113,88 @@ function sampleImageToTargets(
     }
   }
 
-  return targets;
+  return { targets, step };
+}
+
+function buildParticlesFromTargets(
+  targets: SampleTarget[],
+  step: number,
+  width: number,
+  height: number,
+  current: Particle[],
+  instant: boolean
+): Particle[] {
+  const baseSize = step * 0.43; // Full, crisp, zero-gap mosaic dots
+
+  if (current.length === 0) {
+    return targets.map((t) => {
+      if (instant) {
+        return {
+          x: t.x,
+          y: t.y,
+          vx: 0,
+          vy: 0,
+          homeX: t.x,
+          homeY: t.y,
+          r: t.r,
+          g: t.g,
+          b: t.b,
+          tr: t.r,
+          tg: t.g,
+          tb: t.b,
+          color: `rgba(${t.r},${t.g},${t.b},${t.alpha.toFixed(2)})`,
+          colorDirty: false,
+          size: baseSize,
+          alpha: t.alpha,
+          phase: Math.random() * Math.PI * 2,
+        };
+      }
+      const angle = Math.random() * Math.PI * 2;
+      const spread = 90 + Math.random() * 220;
+      return {
+        x: t.x + Math.cos(angle) * spread,
+        y: t.y + Math.sin(angle) * spread,
+        vx: 0,
+        vy: 0,
+        homeX: t.x,
+        homeY: t.y,
+        r: t.r,
+        g: t.g,
+        b: t.b,
+        tr: t.r,
+        tg: t.g,
+        tb: t.b,
+        color: `rgba(${t.r},${t.g},${t.b},${t.alpha.toFixed(2)})`,
+        colorDirty: false,
+        size: baseSize,
+        alpha: t.alpha,
+        phase: Math.random() * Math.PI * 2,
+      };
+    });
+  }
+
+  return targets.map((t, i) => {
+    const prev = current[i % current.length];
+    return {
+      x: prev.x,
+      y: prev.y,
+      vx: prev.vx * 0.35 + (Math.random() - 0.5) * 2.2,
+      vy: prev.vy * 0.35 + (Math.random() - 0.5) * 2.2,
+      homeX: t.x,
+      homeY: t.y,
+      r: prev.r,
+      g: prev.g,
+      b: prev.b,
+      tr: t.r,
+      tg: t.g,
+      tb: t.b,
+      color: prev.color,
+      colorDirty: true,
+      size: baseSize,
+      alpha: t.alpha,
+      phase: prev.phase,
+    };
+  });
 }
 
 interface TwinParticleHeroProps {
@@ -123,9 +206,9 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
   const containerRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [activeFrame, setActiveFrame] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [readyCount, setReadyCount] = useState(0);
 
-  const imagesRef = useRef<HTMLImageElement[]>([]);
+  const imagesRef = useRef<(HTMLImageElement | null)[]>([null, null]);
   const particlesRef = useRef<Particle[]>([]);
   const activeFrameRef = useRef(0);
   const shockwaveRef = useRef<{ x: number; y: number; radius: number; active: boolean }>({
@@ -135,24 +218,43 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
     active: false,
   });
 
-  // Load both twin images once
+  // Load each same-origin image independently — draw Frame 0 IMMEDIATELY when ready!
+  // (No crossOrigin='anonymous' which can intermittently fail/stall on Safari + Vercel cache)
   useEffect(() => {
     let cancelled = false;
-    const loaded: HTMLImageElement[] = [];
-    let count = 0;
+
+    const handleLoaded = (idx: number, img: HTMLImageElement) => {
+      if (cancelled || !img.naturalWidth) return;
+      imagesRef.current[idx] = img;
+
+      const container = containerRef.current;
+      if (container && (idx === activeFrameRef.current || particlesRef.current.length === 0)) {
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        const { targets, step } = sampleImageToTargets(img, w, h);
+        if (targets.length > 0) {
+          particlesRef.current = buildParticlesFromTargets(
+            targets,
+            step,
+            w,
+            h,
+            particlesRef.current,
+            false
+          );
+        }
+      }
+
+      setReadyCount((c) => c + 1);
+    };
 
     TWIN_FRAMES.forEach((frame, idx) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => handleLoaded(idx, img);
       img.src = frame.src;
-      img.onload = () => {
-        loaded[idx] = img;
-        count += 1;
-        if (!cancelled && count === TWIN_FRAMES.length) {
-          imagesRef.current = loaded;
-          setIsLoaded(true);
-        }
-      };
+      if (img.complete && img.naturalWidth > 0) {
+        handleLoaded(idx, img);
+      }
     });
 
     return () => {
@@ -160,77 +262,38 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
     };
   }, []);
 
-  // Morph particles whenever activeFrame changes
+  // Morph smoothly when activeFrame changes (only if target image is already ready)
   useEffect(() => {
     activeFrameRef.current = activeFrame;
-    const canvas = canvasRef.current;
+    const container = containerRef.current;
     const img = imagesRef.current[activeFrame];
-    if (!canvas || !img) return;
+    if (!container || !img || !img.naturalWidth) return;
 
-    const width = canvas.clientWidth || window.innerWidth;
-    const height = canvas.clientHeight || window.innerHeight;
-    const targets = sampleImageToTargets(img, width, height);
-    const current = particlesRef.current;
-
-    if (current.length === 0) {
-      // First load: fly in from a dramatic radial swirl!
-      particlesRef.current = targets.map((t) => {
-        const angle = Math.random() * Math.PI * 2;
-        const spread = 160 + Math.random() * 420;
-        return {
-          x: width / 2 + Math.cos(angle) * spread,
-          y: height / 2 + Math.sin(angle) * spread,
-          vx: 0,
-          vy: 0,
-          homeX: t.x,
-          homeY: t.y,
-          r: t.r,
-          g: t.g,
-          b: t.b,
-          tr: t.r,
-          tg: t.g,
-          tb: t.b,
-          size: width < 640 ? 1.9 : 1.72,
-          alpha: t.alpha,
-          phase: Math.random() * Math.PI * 2,
-        };
-      });
-    } else {
-      // Morph existing particles smoothly to new frame targets
-      const next: Particle[] = targets.map((t, i) => {
-        const prev = current[i % current.length];
-        return {
-          x: prev.x + (Math.random() - 0.5) * 14,
-          y: prev.y + (Math.random() - 0.5) * 14,
-          vx: prev.vx * 0.4 + (Math.random() - 0.5) * 4,
-          vy: prev.vy * 0.4 + (Math.random() - 0.5) * 4,
-          homeX: t.x,
-          homeY: t.y,
-          r: prev.r,
-          g: prev.g,
-          b: prev.b,
-          tr: t.r,
-          tg: t.g,
-          tb: t.b,
-          size: width < 640 ? 1.9 : 1.72,
-          alpha: t.alpha,
-          phase: prev.phase,
-        };
-      });
-      particlesRef.current = next;
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+    const { targets, step } = sampleImageToTargets(img, w, h);
+    if (targets.length > 0) {
+      particlesRef.current = buildParticlesFromTargets(
+        targets,
+        step,
+        w,
+        h,
+        particlesRef.current,
+        false
+      );
     }
-  }, [activeFrame, isLoaded]);
+  }, [activeFrame]);
 
-  // Auto-morph between the two shared twin photos every 7 seconds
+  // Auto-morph ONLY once BOTH images are loaded
   useEffect(() => {
-    if (motionPaused || !isLoaded) return;
+    if (motionPaused || readyCount < TWIN_FRAMES.length) return;
     const id = window.setInterval(() => {
       setActiveFrame((prev) => (prev + 1) % TWIN_FRAMES.length);
     }, 7000);
     return () => window.clearInterval(id);
-  }, [motionPaused, isLoaded]);
+  }, [motionPaused, readyCount]);
 
-  // Main 60fps canvas animation loop with magnetic cursor repulsion
+  // Main silky 60fps canvas animation loop (zero per-frame string allocations in steady state)
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
@@ -246,7 +309,7 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
       x: -9999,
       y: -9999,
       active: false,
-      radius: width < 640 ? 85 : 118,
+      radius: width < 640 ? 84 : 112,
     };
 
     const resize = () => {
@@ -258,42 +321,34 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pointer.radius = width < 640 ? 85 : 118;
+      pointer.radius = width < 640 ? 84 : 112;
 
-      const img = imagesRef.current[activeFrameRef.current];
+      const img =
+        imagesRef.current[activeFrameRef.current] ??
+        imagesRef.current.find((im) => im && im.naturalWidth > 0) ??
+        null;
       if (img) {
-        const targets = sampleImageToTargets(img, width, height);
-        particlesRef.current = targets.map((t) => ({
-          x: t.x,
-          y: t.y,
-          vx: 0,
-          vy: 0,
-          homeX: t.x,
-          homeY: t.y,
-          r: t.r,
-          g: t.g,
-          b: t.b,
-          tr: t.r,
-          tg: t.g,
-          tb: t.b,
-          size: width < 640 ? 1.9 : 1.72,
-          alpha: t.alpha,
-          phase: Math.random() * Math.PI * 2,
-        }));
+        const { targets, step } = sampleImageToTargets(img, width, height);
+        if (targets.length > 0) {
+          particlesRef.current = buildParticlesFromTargets(
+            targets,
+            step,
+            width,
+            height,
+            [],
+            true
+          );
+        }
       }
     };
 
     resize();
 
-    const updatePointer = (clientX: number, clientY: number) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = clientX - rect.left;
-      pointer.y = clientY - rect.top;
-      pointer.active = true;
-    };
-
     const handlePointerMove = (e: PointerEvent) => {
-      updatePointer(e.clientX, e.clientY);
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
     };
 
     const handlePointerLeave = () => {
@@ -321,13 +376,12 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
     let time = 0;
 
     const render = () => {
-      time += 0.018;
+      time += 0.016;
       ctx.clearRect(0, 0, width, height);
 
-      // Update expanding shockwave ripple
       const sw = shockwaveRef.current;
       if (sw.active) {
-        sw.radius += 16;
+        sw.radius += 18;
         if (sw.radius > Math.max(width, height) * 0.65) {
           sw.active = false;
         }
@@ -336,87 +390,98 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
       const list = particlesRef.current;
       const pr = pointer.radius;
       const prSq = pr * pr;
+      const pActive = pointer.active && !motionPaused;
+      const px = pointer.x;
+      const py = pointer.y;
 
       for (let i = 0; i < list.length; i++) {
         const p = list[i];
 
         if (!motionPaused) {
-          // Subtle living breath
-          const breathX = Math.sin(time + p.phase) * 0.9;
-          const breathY = Math.cos(time * 0.85 + p.phase) * 0.9;
+          const breathX = Math.sin(time + p.phase) * 0.55;
+          const breathY = Math.cos(time * 0.85 + p.phase) * 0.55;
 
-          // Spring pull back to home position
           const hx = p.homeX + breathX;
           const hy = p.homeY + breathY;
-          p.vx += (hx - p.x) * 0.068;
-          p.vy += (hy - p.y) * 0.068;
+          p.vx += (hx - p.x) * 0.095;
+          p.vy += (hy - p.y) * 0.095;
 
-          // Magnetic cursor repulsion — parts smoothly into a clean gap!
-          if (pointer.active) {
-            const dx = p.x - pointer.x;
-            const dy = p.y - pointer.y;
+          if (pActive) {
+            const dx = p.x - px;
+            const dy = p.y - py;
             const distSq = dx * dx + dy * dy;
             if (distSq < prSq && distSq > 0.01) {
               const dist = Math.sqrt(distSq);
-              const force = (1 - dist / pr);
-              const push = force * force * 19;
+              const force = 1 - dist / pr;
+              const push = force * force * 18;
               p.vx += (dx / dist) * push;
               p.vy += (dy / dist) * push;
             }
           }
 
-          // Click/tap radial shockwave
           if (sw.active) {
             const sdx = p.x - sw.x;
             const sdy = p.y - sw.y;
             const sdist = Math.sqrt(sdx * sdx + sdy * sdy);
             const band = Math.abs(sdist - sw.radius);
-            if (band < 48 && sdist > 0.01) {
-              const sPush = (1 - band / 48) * 5.2;
+            if (band < 46 && sdist > 0.01) {
+              const sPush = (1 - band / 46) * 4.8;
               p.vx += (sdx / sdist) * sPush;
               p.vy += (sdy / sdist) * sPush;
             }
           }
 
-          // Velocity damping
-          p.vx *= 0.82;
-          p.vy *= 0.82;
+          p.vx *= 0.8;
+          p.vy *= 0.8;
           p.x += p.vx;
           p.y += p.vy;
 
-          // Smooth color transition during morph
-          p.r += (p.tr - p.r) * 0.08;
-          p.g += (p.tg - p.g) * 0.08;
-          p.b += (p.tb - p.b) * 0.08;
+          if (p.colorDirty) {
+            const dr = p.tr - p.r;
+            const dg = p.tg - p.g;
+            const db = p.tb - p.b;
+            if (Math.abs(dr) + Math.abs(dg) + Math.abs(db) < 3) {
+              p.r = p.tr;
+              p.g = p.tg;
+              p.b = p.tb;
+              p.colorDirty = false;
+            } else {
+              p.r += dr * 0.14;
+              p.g += dg * 0.14;
+              p.b += db * 0.14;
+            }
+            p.color = `rgba(${p.r | 0},${p.g | 0},${p.b | 0},${p.alpha.toFixed(2)})`;
+          }
         } else {
           p.x = p.homeX;
           p.y = p.homeY;
-          p.r = p.tr;
-          p.g = p.tg;
-          p.b = p.tb;
+          if (p.colorDirty) {
+            p.r = p.tr;
+            p.g = p.tg;
+            p.b = p.tb;
+            p.colorDirty = false;
+            p.color = `rgba(${p.tr | 0},${p.tg | 0},${p.tb | 0},${p.alpha.toFixed(2)})`;
+          }
         }
 
-          // Crisp subtle pixel-dot render (fast 60fps even at high particle count)
-          const dispSq = (p.x - p.homeX) * (p.x - p.homeX) + (p.y - p.homeY) * (p.y - p.homeY);
-          const isDisplaced = dispSq > 18;
-          const size = isDisplaced ? p.size * 1.25 : p.size;
+        const dispSq = (p.x - p.homeX) * (p.x - p.homeX) + (p.y - p.homeY) * (p.y - p.homeY);
+        const size = dispSq > 16 ? p.size * 1.24 : p.size;
 
-          ctx.fillStyle = `rgba(${p.r | 0},${p.g | 0},${p.b | 0},${p.alpha.toFixed(2)})`;
-          ctx.fillRect(p.x - size, p.y - size, size * 2, size * 2);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - size, p.y - size, size * 2, size * 2);
       }
 
-      // Draw subtle cursor ring inside the parted gap (like the NSS reference!)
-      if (pointer.active && !motionPaused) {
+      if (pActive) {
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, 14, 0, Math.PI * 2);
+        ctx.arc(px, py, 14, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
         ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, 2.5, 0, Math.PI * 2);
+        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -433,7 +498,7 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
       container.removeEventListener('pointerleave', handlePointerLeave);
       container.removeEventListener('click', handleClick);
     };
-  }, [isLoaded, motionPaused]);
+  }, [motionPaused]);
 
   return (
     <section
@@ -441,7 +506,7 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
       className="relative min-h-[100svh] w-full overflow-hidden flex flex-col justify-end select-none"
       aria-label="Interactive particle portrait of Shaik Adnan Hyder and Shaik Ayan Hyder"
     >
-      {/* Subtle floating ambient memory cards orbiting behind the particle stage */}
+      {/* Ambient floating memory cards around the particle stage */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {ORBIT_MEMORIES.map((mem, idx) => (
           <motion.div
@@ -477,7 +542,6 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
           </motion.div>
         ))}
 
-        {/* Deep radial backdrop glow behind the twins */}
         <div
           className="absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 h-[560px] w-[720px] rounded-full blur-[120px] opacity-30"
           style={{
@@ -493,7 +557,7 @@ export function TwinParticleHero({ motionPaused, onScrollNext }: TwinParticleHer
         className="absolute inset-0 h-full w-full cursor-crosshair"
       />
 
-      {/* Bottom editorial overlay (padded clear of floating AudioDock on bottom-right!) */}
+      {/* Bottom editorial overlay */}
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 pb-24 sm:pb-10 sm:pr-[430px] pt-10 flex flex-col gap-5 pointer-events-none">
         <div className="space-y-2.5 max-w-xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/55 backdrop-blur-md px-3.5 py-1">
